@@ -36,7 +36,9 @@ Standalone copy of the Blood on the Clocktower helper from the Wexer bar screen 
 - Setup rules live in `public/setup.js` (shared by server + client): official table + every [bracket] character, checked
   against the wiki's "How to Run" + TPI jinxes (31 Oct 2026). Model = real characters on seats (Drunk = Outsider,
   Marionette = Minion); NOT_DEALT (Lil' Monsta) goes in `g.offBag`. Travellers don't count. Random deals: build →
-  repair → `setupRules().ok`. Seating: Lord of Typhon line, Marionette next to the Demon. The wiki API works from CCR:
+  repair → `setupRules().ok`. `setupRules(…, maxOut)` caps Outsiders at the script's count (Teensyville: Baron at 6 = +1).
+- Built-in scripts (`lib/data.js`): TB/BMR/S&V plus Teensyville `ngj` No Greater Joy and `luf` Laissez un Faire
+  (`teensy: true`, chip says 5–6 players). Over the River left out: its full list couldn't be checked (Dec 2026). Seating: Lord of Typhon line, Marionette next to the Demon. The wiki API works from CCR:
   `https://wiki.bloodontheclocktower.com/api.php?action=parse&page=Baron&prop=wikitext&format=json`.
 - Test mode (⚙ in the grimoire → 🧪): `?devgrid=1` shows the grimoire, table view and one frame per test player.
   `?dev=<slot>` prefixes localStorage keys so each frame is its own device. Test players = names added by hand
