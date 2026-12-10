@@ -54,11 +54,11 @@ export const ST_BODY = {
     const dealt = v.seats.length && v.seats.every((s) => s.role);
     const inPlayIds = [...v.seats.filter((s) => s.role && s.role.team !== 'traveller').map((s) => s.role.id), ...(v.offBag || []).map((r) => r.id)];
     const roleOf = (id) => v.script.roles.find((r) => r.id === id) || roleById(id);
-    const dealtRules = dealt && n >= 5 ? setupRules(n, inPlayIds, (id) => roleOf(id)?.team, (id) => v.script.roles.some((r) => r.id === id)) : null;
+    const dealtRules = dealt && n >= 5 ? setupRules(n, inPlayIds, (id) => roleOf(id)?.team, (id) => v.script.roles.some((r) => r.id === id), v.script.roles.filter((r) => r.team === 'outsider').length) : null;
     return `
       <section class="block"><h3 class="h">1 · Script</h3>
         <div class="script-chips">${v.scripts
-          .map((s) => `<span class="script-chip ${s.id === v.scriptId ? 'on' : ''}"><button data-act="script" data-id="${esc(s.id)}"><img src="${esc(s.logo)}" alt=""><span>${esc(s.name)}<small>${s.count} characters</small></span></button>${s.builtIn ? '' : `<button class="x" data-act="delscript" data-id="${esc(s.id)}" aria-label="Delete">×</button>`}</span>`)
+          .map((s) => `<span class="script-chip ${s.id === v.scriptId ? 'on' : ''}"><button data-act="script" data-id="${esc(s.id)}">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : ''}<span>${esc(s.name)}<small>${s.teensy ? '5–6 players' : `${s.count} characters`}</small></span></button>${s.builtIn ? '' : `<button class="x" data-act="delscript" data-id="${esc(s.id)}" aria-label="Delete">×</button>`}</span>`)
           .join('')}</div>
         <button class="btn small" data-act="import">⬆️ Import a script (JSON)</button>
       </section>

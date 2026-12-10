@@ -46,7 +46,9 @@ const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) =>
 
 // n: number of (non-Traveller) players. picks: character ids, a duplicate per extra copy.
 // teamOf(id) -> team. onScript(id) -> whether that character is on the script.
-export function setupRules(n, picks, teamOf, onScript = () => true) {
+// maxOut: how many Outsiders the script has (a Teensyville script has 2): the count is capped there,
+// so a Baron at 6 players adds 1 instead of 2 (TPI's Teensyville rule).
+export function setupRules(n, picks, teamOf, onScript = () => true, maxOut = Infinity) {
   const has = new Set(picks);
   const b = baseCounts(n);
   const notes = [];
@@ -108,6 +110,10 @@ export function setupRules(n, picks, teamOf, onScript = () => true) {
   const maxGood = n - minion - Math.min(...demons);
   outs = anyOut ? range(0, maxGood) : outs.filter((o) => o >= 0 && o <= maxGood);
   if (!outs.length) outs = [0];
+  if (outs.every((o) => o > maxOut)) {
+    outs = [maxOut];
+    notes.push(`Only ${maxOut} Outsider${maxOut === 1 ? '' : 's'} on this script: the extra Outsiders stop there.`);
+  }
 
   // what's picked (dealt characters only)
   const dealt = picks.filter((id) => !NOT_DEALT[id]);

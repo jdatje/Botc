@@ -424,7 +424,7 @@ export function openChooseRoles() {
   const onScript = (id) => st.script.roles.some((r) => r.id === id);
   const dealtCount = () => picked.filter((id) => !NOT_DEALT[id]).length;
   const draw = () => {
-    const r = setupRules(n, picked, (id) => roleOf(id)?.team, onScript);
+    const r = setupRules(n, picked, (id) => roleOf(id)?.team, onScript, st.script.roles.filter((x) => x.team === 'outsider').length);
     const copies = [...new Set(picked.filter((id) => MULTI[id]))]
       .map((id) => `<span class="copies">${esc(roleName(id))} ×${picked.filter((x) => x === id).length}<button class="icon-btn" data-copy="-1" data-id="${esc(id)}" aria-label="One fewer">−</button><button class="icon-btn" data-copy="1" data-id="${esc(id)}" aria-label="One more">+</button></span>`)
       .join('');
