@@ -121,11 +121,11 @@ textarea.short { min-height: 140px; }
   box-shadow: 0 2px 6px rgba(0,0,0,.45), inset 0 0 0 2px rgba(80,55,25,.35);
 }
 .tk img { width: 82%; height: 82%; object-fit: contain; margin-top: -10%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.tk-name {
-  position: absolute; bottom: 9%; left: 8%; right: 8%; text-align: center; font-family: 'Cinzel', Georgia, serif; font-weight: 700;
-  font-size: calc(var(--s) * var(--nf, .115)); line-height: 1.05; color: #2b1a0c; text-transform: uppercase; letter-spacing: 0;
-}
-.tk.empty .tk-name { bottom: auto; font-size: calc(var(--s) * .4); color: #8a7656; }
+.tk.named img { width: 72%; height: 72%; margin-top: -16%; }
+.tk-name { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tk-name text { font-family: 'Cinzel', Georgia, serif; font-weight: 700; fill: #2b1a0c; }
+.tk-q { font-size: calc(var(--s) * .4); color: #8a7656; font-family: 'Cinzel', Georgia, serif; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tk.blank { background: radial-gradient(circle at 50% 38%, #4a3a2a, #2a1f16); }
 .tk.xs { --s: 34px; }
 .tk.sm { --s: 58px; }
@@ -251,6 +251,7 @@ textarea.short { min-height: 140px; }
 .night li.all-dead { border-style: dashed; }
 .night li.special { background: transparent; }
 .night .who { color: var(--accent); font-size: 14px; }
+.really { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #c0392b; color: #fff; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .3px; vertical-align: 1px; }
 .rem-ico { color: var(--accent); }
 .log { padding-left: 18px; font-size: 15px; }
 .log li { margin: 4px 0; }
@@ -476,4 +477,6 @@ textarea.short { min-height: 140px; }
 .rtk img { width: 56%; height: 56%; object-fit: contain; margin-top: 4%; pointer-events: none; }
 .rtk b { width: 92%; margin-top: -4%; font-size: clamp(6px, calc(var(--rs) * .15), 10px); line-height: 1; text-align: center; color: #1a1208; font-weight: 800; text-transform: uppercase; letter-spacing: -.3px; overflow-wrap: anywhere; text-shadow: 0 0 2px #fbf1d6, 0 0 2px #fbf1d6; }
 .rtk:not(:has(img)) { justify-content: center; }
+.rtk.truth { box-shadow: 0 0 0 2px #c0392b, 0 0 8px rgba(192, 57, 43, .8); }
+.rtk.truth b { color: #8b1a10; }
 .rtk:not(:has(img)) b { margin: 0; font-size: clamp(7px, calc(var(--rs) * .18), 11px); }

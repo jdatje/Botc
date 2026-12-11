@@ -46,11 +46,19 @@ export const TEAMS = [
 ];
 export const isEvilTeam = (t) => t === 'minion' || t === 'demon';
 export const iconOf = (r, align) => (r ? r.icon?.[align || (isEvilTeam(r.team) ? 'evil' : 'good')] : null);
+// the name runs along the bottom of the token like the printed ones; long names get smaller
+// letters and, if needed, are squeezed to the arc (84 of 100 units wide)
+let arcs = 0;
+const ARC = 'M 15.6 68.3 A 39 39 0 0 0 84.4 68.3';
+function tokenName(name) {
+  const id = `tka${++arcs}`;
+  const fs = Math.min(13, 84 / (name.length * 0.74));
+  const fit = name.length * fs * 0.74 > 84 ? ' textLength="84" lengthAdjust="spacingAndGlyphs"' : '';
+  return `<svg class="tk-name" viewBox="0 0 100 100" aria-hidden="true"><path id="${id}" d="${ARC}" fill="none"/><text font-size="${fs.toFixed(1)}"><textPath href="#${id}" startOffset="50%" text-anchor="middle"${fit}>${esc(name.toUpperCase())}</textPath></text></svg>`;
+}
 export function token(r, { align, size = '', label = true, cls = '' } = {}) {
-  if (!r) return `<span class="tk empty ${size} ${cls}"><span class="tk-name">?</span></span>`;
-  const n = r.name.length;
-  const nf = n > 12 ? 0.074 : n > 9 ? 0.083 : n > 7 ? 0.1 : 0.12;
-  return `<span class="tk ${size} ${cls}" style="--nf:${nf}"><img src="${esc(iconOf(r, align))}" alt="" loading="lazy" draggable="false">${label ? `<span class="tk-name">${esc(r.name)}</span>` : ''}</span>`;
+  if (!r) return `<span class="tk empty ${size} ${cls}"><span class="tk-q">?</span></span>`;
+  return `<span class="tk ${size} ${cls} ${label ? 'named' : ''}"><img src="${esc(iconOf(r, align))}" alt="" loading="lazy" draggable="false">${label ? tokenName(r.name) : ''}<span class="sr">${esc(r.name)}</span></span>`;
 }
 export const fmt = (ms) => {
   const s = Math.ceil(ms / 1000);

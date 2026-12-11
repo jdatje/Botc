@@ -308,7 +308,7 @@ export function killPopup() {
 }
 
 // ---------- Night on phones: the storyteller checks and sends ----------
-export const nightCtx = () => ({ seats: st.seats, night: st.night, script: st.script.roles, bluffs: st.bluffs, roleOf: (id) => roleById(id) });
+export const nightCtx = () => ({ seats: st.seats, night: st.night, script: st.script.roles, bluffs: st.bluffs, order: st.nightOrder, roleOf: (id) => roleById(id) });
 export function openCompose(step, sugs, idx) {
   const c = JSON.parse(JSON.stringify(sugs[idx]));
   let pickChars = false;
@@ -361,7 +361,7 @@ export function openCompose(step, sugs, idx) {
           if (fresh[idx]) return openCompose(step, fresh, idx);
           return toast('No other suggestion for this one');
         } else if (d.send) {
-          const res = await call('botc:prompt', { seatIds: c.to, step: step.id, kind: c.kind, text: c.text, count: c.count, target: c.target, roles: c.roles, seats: c.seats, number: c.number, grim: c.grim, seatsLabel: c.seatsLabel, rolesLabel: c.rolesLabel, notSelf: c.notSelf, off: c.to.map((id) => offReason(st.seats.find((x) => x.id === id))).find(Boolean) || '' });
+          const res = await call('botc:prompt', { seatIds: c.to, step: step.id, kind: c.kind, text: c.text, count: c.count, target: c.target, roles: c.roles, seats: c.seats, number: c.number, grim: c.grim, seatsLabel: c.seatsLabel, rolesLabel: c.rolesLabel, notSelf: c.notSelf, alive: c.alive, off: c.to.map((id) => offReason(st.seats.find((x) => x.id === id))).find(Boolean) || '' });
           if (!res?.ok) return toast(res?.error || 'Could not send');
           toast(`📱 Sent to ${c.to.map(seatName).join(', ')}`);
           if (sugs.length > 1 && idx + 1 < sugs.length) return openCompose(step, sugs, idx + 1);

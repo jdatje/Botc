@@ -75,6 +75,7 @@ const KNOWN = {
     const r = off ? pick(ctx.script.filter((x) => x.id !== ex.role?.id)) : ex.role;
     return { kind: 'info', text: `The character of ${ex.name}, executed today`, roles: r ? [r.id] : [] };
   },
+  chambermaid: () => ({ kind: 'choose', text: 'Choose 2 living players (not yourself): how many of them woke tonight because of their ability?', count: 2, target: 'player', notSelf: true, alive: true }),
   monk: () => ({ kind: 'choose', text: 'Choose a player to protect from the Demon tonight (not yourself)', count: 1, target: 'player', notSelf: true }),
   ravenkeeper: (ctx, a) => ({ kind: 'choose', text: 'You died tonight. Choose a player to learn their character', count: 1, target: 'player', note: a?.diedAt === `n${ctx.night}` ? '' : 'Only if the Ravenkeeper died tonight.' }),
   butler: () => ({ kind: 'choose', text: 'Choose your Master (not yourself). Tomorrow you may only vote if they vote too', count: 1, target: 'player', notSelf: true }),
@@ -91,16 +92,18 @@ const KNOWN = {
 // guess from the reminder text for characters we don't know
 function fromText(text) {
   const t = (text || '').toLowerCase();
-  const n = /chooses? (2|two) players/.test(t) ? 2 : /chooses? (3|three) players/.test(t) ? 3 : 1;
+  // "chooses 2 living players", "chooses two dead players"…
+  const n = /chooses? (2|two) (?:\w+ )?players/.test(t) ? 2 : /chooses? (3|three) (?:\w+ )?players/.test(t) ? 3 : 1;
+  const alive = /chooses? (?:\w+ )?(?:living|alive) players?|chooses? an? (?:living|alive) player/.test(t);
   if (/chooses? a character/.test(t)) return { kind: 'choose', text: 'Choose a character', count: 1, target: 'character' };
-  if (/chooses?|points? to/.test(t)) return { kind: 'choose', text: n > 1 ? `Choose ${n} players` : 'Choose a player', count: n, target: 'player', notSelf: /not (?:yourself|themselves|themself)|other than (?:yourself|themselves)/.test(t) };
+  if (/chooses?|points? to/.test(t)) return { kind: 'choose', text: n > 1 ? `Choose ${n} players` : 'Choose a player', count: n, target: 'player', alive, notSelf: /not (?:yourself|themselves|themself)|other than (?:yourself|themselves)/.test(t) };
   if (/finger signal|number/.test(t)) return { kind: 'info', text: 'Your number', number: 0 };
   if (/nod|shake/.test(t)) return { kind: 'info', text: 'Yes' };
   if (/show .*token|learn/.test(t)) return { kind: 'info', text: 'You learn' };
   return { kind: 'info', text: '' };
 }
 
-const DEFAULTS = { roles: [], seats: [], number: null, count: 1, target: 'player', grim: false, off: '', falseInfo: false, note: '', text: '', seatsLabel: '', rolesLabel: '', notSelf: false };
+const DEFAULTS = { roles: [], seats: [], number: null, count: 1, target: 'player', grim: false, off: '', falseInfo: false, note: '', text: '', seatsLabel: '', rolesLabel: '', notSelf: false, alive: false };
 const AUTO_MARK = { poisoner: 'Poisoned', monk: 'Safe', butler: 'Master' }; // the server adds these itself
 // one suggestion per acting seat (Minion info: one for all Minions)
 export function suggest(step, ctx) {
@@ -142,6 +145,13 @@ export function followUps(p, ctx) {
     const yes = chosen.some((s) => isDemon(s) || s.reminders?.some((x) => /red herring/i.test(x.label)));
     const say = off ? !yes : yes;
     out.push({ label: `📱 Send "${say ? 'Yes' : 'No'}"${off ? ` (${off}: false)` : ''}`, compose: { kind: 'info', text: say ? 'Yes: one of them is the Demon' : 'No: neither is the Demon', to: [p.seatId], off, falseInfo: Boolean(off) } });
+  }
+  if (p.step === 'chambermaid' && chosen.length) {
+    // woke tonight because of their ability = has a step in tonight's night order (other than the Chambermaid)
+    const woke = (s) => (ctx.order?.list || []).some((i) => !i.special && i.id !== 'chambermaid' && i.seats.some((x) => x.id === s.id));
+    const n = chosen.filter(woke).length;
+    const say = off ? differentNumber(n, 2) : n;
+    out.push({ label: `📱 Send "${say}"${off ? ` (${off}: false)` : ''}`, compose: { kind: 'info', text: `Of ${chosen.map((s) => s.name).join(' and ')}, this many woke tonight because of their ability`, number: say, to: [p.seatId], off, falseInfo: Boolean(off) } });
   }
   if (p.step === 'ravenkeeper' && chosen[0]) {
     const c = off ? pick(ctx.script.filter((x) => x.id !== chosen[0].role?.id)) : chosen[0].role;

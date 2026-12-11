@@ -77,6 +77,10 @@ Standalone copy of the Blood on the Clocktower helper from the Wexer bar screen 
 - Fonts are self-hosted (`public/fonts.css` + `public/fonts/*.woff2`, from Fontsource, OFL). server.js sends a
   Content-Security-Policy: own scripts only (no inline `<script>`, no `onclick=`), styles may be inline, images from any
   https address (homebrew), no frame-ancestors (the Wexer frames the game).
+- Tokens: the name is SVG text on an arc along the bottom (`tokenName` in core.js), sized to fit. Grimoire: a Drunk or
+  Marionette sits on the token they were shown, with a red-ringed reminder of their real character (Lunatic: own token).
+- Prompts can be `alive: true` (phone disables dead players, server refuses them). Chambermaid: 2 living, not herself;
+  follow-up counts the chosen players with a step in tonight's night order (`ctx.order`).
 - Redraws of the same tab keep half-typed text and focus (`keepTyped` in render). Inputs need an `id` for that.
 - Seat order: one event, `botc:moveSeat` (wraps round), used by the setup list and the grimoire.
 - Test locally: `BASE_PATH=/botc PORT=4100 DATA_DIR=/tmp/x node server.js`.

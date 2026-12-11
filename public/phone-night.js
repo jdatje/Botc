@@ -77,7 +77,7 @@ function nightPromptHtml(p) {
       <button class="btn primary big wide" data-n="send" ${nightPick.length ? '' : 'disabled'}>Confirm</button></div>`;
   const seats = me.seats;
   return `<div class="ns-card">${head}${p.count > 1 ? `<p class="muted">Pick ${p.count} · ${nightPick.length}/${p.count}</p>` : ''}
-    <div class="ns-players">${seats.map((x) => `<button class="ns-player ${nightPick.includes(x.id) ? 'on' : ''} ${x.dead ? 'dead' : ''}" data-n="seat" data-id="${x.id}" ${p.notSelf && x.playerId === myId ? 'disabled' : ''}>${esc(x.name)}${x.playerId === myId ? ' (you)' : ''}${x.dead ? ' ☠' : ''}</button>`).join('')}</div>
+    <div class="ns-players">${seats.map((x) => `<button class="ns-player ${nightPick.includes(x.id) ? 'on' : ''} ${x.dead ? 'dead' : ''}" data-n="seat" data-id="${x.id}" ${(p.notSelf && x.playerId === myId) || (p.alive && x.dead) ? 'disabled' : ''}>${esc(x.name)}${x.playerId === myId ? ' (you)' : ''}${x.dead ? ' ☠' : ''}</button>`).join('')}</div>
     <button class="btn primary big wide" data-n="send" ${nightPick.length === p.count ? '' : 'disabled'}>Confirm</button></div>`;
 }
 async function onNightClick(e) {

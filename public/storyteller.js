@@ -95,13 +95,17 @@ export const ST_BODY = {
     return `<div class="square grim" data-square>${v.seats
       .map((s) => {
         const marker = s.role?.team === 'demon' ? '<span class="marker demon">DEMON</span>' : s.role?.team === 'minion' ? '<span class="marker minion">MINION</span>' : s.align === 'evil' ? '<span class="marker minion">EVIL</span>' : '';
-        return `<button class="seat ${s.dead ? 'dead' : ''}" data-act="seat" data-seat="${s.id}">
-          ${token(s.role, { align: s.align })}
+        // like the printed grimoire: a Drunk or Marionette sits on the token they were shown, with the
+        // truth as a reminder next to it (a Lunatic keeps their own token: "sees Imp")
+        const mask = s.shown && ['drunk', 'marionette'].includes(s.role?.id);
+        const rems = [...(mask ? [{ role: s.role.id, label: s.role.name, truth: true }] : []), ...s.reminders];
+        return `<button class="seat ${s.dead ? 'dead' : ''} ${mask ? 'masked' : ''}" data-act="seat" data-seat="${s.id}">
+          ${token(mask ? s.shown : s.role, { align: mask ? 'good' : s.align })}
           ${marker}
           ${s.dead ? `<span class="shroud ${s.ghost ? '' : 'voted'}"></span>` : ''}
           <span class="seat-name">${esc(s.name)}</span>
-          ${s.shown ? `<span class="seat-note">sees ${esc(s.shown.name)}</span>` : ''}
-          ${s.reminders.length ? `<span class="rtks">${s.reminders.map((r, i) => { const rr = roleById(r.role); return `<span class="rtk" style="--i:${i}" title="${esc(rr?.name || '')}: ${esc(r.label)}">${rr ? `<img src="${esc(iconOf(rr, ['minion', 'demon'].includes(rr.team) ? 'evil' : 'good'))}" alt="" draggable="false">` : ''}<b>${esc(r.label)}</b></span>`; }).join('')}</span>` : ''}
+          ${s.shown && !mask ? `<span class="seat-note">sees ${esc(s.shown.name)}</span>` : ''}
+          ${rems.length ? `<span class="rtks">${rems.map((r, i) => { const rr = roleById(r.role); return `<span class="rtk ${r.truth ? 'truth' : ''}" style="--i:${i}" title="${esc(rr?.name || '')}: ${esc(r.label)}">${rr ? `<img src="${esc(iconOf(rr, ['minion', 'demon'].includes(rr.team) ? 'evil' : 'good'))}" alt="" draggable="false">` : ''}<b>${esc(r.label)}</b></span>`; }).join('')}</span>` : ''}
         </button>`;
       })
       .join('')}
@@ -133,7 +137,7 @@ export const ST_BODY = {
             .join('');
           return `<li class="${done.has(k) ? 'done' : ''} ${dead ? 'all-dead' : ''} ${it.special ? 'special' : ''}" data-act="nightdone" data-k="${esc(k)}">
             ${it.special ? `<span class="tk sm special-tk">${it.id === 'dusk' ? '🌆' : it.id === 'dawn' ? '🌅' : it.id === 'demoninfo' ? '😈' : '👹'}</span>` : token({ name: it.name, icon: it.icon, team: it.team }, { size: 'sm', label: false })}
-            <div><b>${esc(it.name)}</b>${it.seats.length ? ` <span class="who">${it.seats.map((s) => `${esc(s.name)}${s.really ? ` (really ${esc(s.really)})` : ''}${s.dead ? ' ☠' : ''}`).join(', ')}</span>` : ''}
+            <div><b>${esc(it.name)}</b>${it.seats.length ? ` <span class="who">${it.seats.map((s) => `${esc(s.name)}${s.really ? ` <span class="really">really ${esc(s.really)}</span>` : ''}${s.dead ? ' ☠' : ''}`).join(', ')}</span>` : ''}
             <p>${esc(it.text).replace(/:reminder:/g, '<span class="rem-ico">◉</span>').replace(/\*([^*]+)\*/g, '<b>$1</b>')}</p>
             ${status}</div>
             ${canWake ? `<button class="wake-btn" data-act="wake" data-step="${esc(it.id)}" aria-label="Wake on their phone">📱</button>` : ''}

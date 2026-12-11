@@ -119,3 +119,20 @@ test('moving a seat: one step either way, wrapping round the table', async () =>
   assert.equal(order(), 'P5,P2,P3,P4,P1');
   assert.equal((await x.ps[0].call('botc:moveSeat', { seatId: first, dir: 1 }))?.ok, false, 'players cannot move seats');
 });
+
+test('a prompt for living players refuses a dead pick', async () => {
+  const x = await (await s.room(7)).deal('bmr', ['chambermaid', 'grandmother', 'sailor', 'exorcist', 'innkeeper', 'godfather', 'zombuul']);
+  const { st } = x;
+  await st.call('botc:start');
+  await st.call('botc:phase', { to: 'day' });
+  await st.call('botc:seat', { seatId: x.seat('sailor').id, patch: { dead: true } });
+  await st.call('botc:phase', { to: 'night' });
+  await until(() => st.st.phase === 'night');
+  const cm = x.seat('chambermaid');
+  await st.call('botc:prompt', { seatIds: [cm.id], step: 'chambermaid', kind: 'choose', text: 't', count: 2, notSelf: true, alive: true });
+  const p = x.phone('chambermaid');
+  await until(() => p.me?.prompt);
+  assert.equal(p.me.prompt.alive, true);
+  assert.equal((await p.call('botc:answer', { id: p.me.prompt.id, seats: [x.seat('sailor').id, x.seat('exorcist').id] }))?.ok, false, 'dead player refused');
+  assert.equal((await p.call('botc:answer', { id: p.me.prompt.id, seats: [x.seat('innkeeper').id, x.seat('exorcist').id] }))?.ok, true);
+});
